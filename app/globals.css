@@ -1,26 +1,43 @@
 @import "tailwindcss";
 
+/* ─── Rack Design Tokens ────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Warm neutral page background */
+  --rack-bg: #FAF9F7;
+  /* Card / sidebar surface */
+  --rack-surface: #FFFFFF;
+  /* Subtle border */
+  --rack-border: #E7E1DE;
+  /* Primary near-black text */
+  --rack-text: #171717;
+  /* Secondary / muted text */
+  --rack-muted: #6B625F;
+  /* Primary burgundy accent */
+  --rack-accent: #7F2934;
+  /* Burgundy — darker on hover */
+  --rack-accent-hover: #67212A;
 }
 
+/* ─── Tailwind Theme Extension ──────────────────────────────────────────── */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Expose Rack tokens as Tailwind color utilities:
+     e.g. bg-rack-accent, text-rack-muted, border-rack-border */
+  --color-rack-bg:           var(--rack-bg);
+  --color-rack-surface:      var(--rack-surface);
+  --color-rack-border:       var(--rack-border);
+  --color-rack-text:         var(--rack-text);
+  --color-rack-muted:        var(--rack-muted);
+  --color-rack-accent:       var(--rack-accent);
+  --color-rack-accent-hover: var(--rack-accent-hover);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* ─── Base Styles ───────────────────────────────────────────────────────── */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--rack-bg);
+  color: var(--rack-text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
