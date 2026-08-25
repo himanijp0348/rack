@@ -3,7 +3,7 @@ import Nav from './nav';
 // This layout wraps all authenticated app pages: /dashboard, /wardrobe, /outfits, /profile.
 // It renders a sticky left sidebar (Nav) + a scrollable main content area.
 // The root app/layout.tsx still wraps this with <html> and <body>.
-export default function AppLayout({ children }: LayoutProps<'/dashboard'>) {
+export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen">
       {/* ── Sidebar — sticky so it stays visible while main content scrolls ── */}

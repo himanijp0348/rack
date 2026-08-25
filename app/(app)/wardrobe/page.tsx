@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 // /wardrobe — placeholder page
 export default function WardrobePage() {
   return (
@@ -6,12 +8,12 @@ export default function WardrobePage() {
       {/* ── Page Header ─────────────────────────────────────── */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-rack-text">Wardrobe</h1>
-        <a
+        <Link
           href="/wardrobe/add"
           className="rounded-lg bg-rack-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-rack-accent-hover"
         >
           Add Item
-        </a>
+        </Link>
       </div>
 
       {/* ── Empty State ─────────────────────────────────────── */}
