@@ -33,9 +33,24 @@ export interface WardrobeItem extends GeminiClothingAnalysis {
   created_at: string;
   updated_at: string;
 
-  // User-Provided Fields
+  // User-Provided & Lifecycle Fields
   season?: Season[];
   brand?: string;
   notes?: string;
   is_favorite: boolean;
+  is_archived?: boolean;
+}
+
+export interface WardrobeCollection {
+  id: string;
+  user_id: string;
+  name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CollectionItem {
+  collection_id: string;
+  item_id: string;
+  added_at: string;
 }

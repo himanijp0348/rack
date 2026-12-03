@@ -1,24 +1,35 @@
-import Link from 'next/link';
+import { LandingCta } from '@/components/landing/landing-cta';
+import { LandingFeatures } from '@/components/landing/landing-features';
+import { LandingFooter } from '@/components/landing/landing-footer';
+import { LandingHero } from '@/components/landing/landing-hero';
+import { LandingHowItWorks } from '@/components/landing/landing-how-it-works';
+import { LandingNav } from '@/components/landing/landing-nav';
+import { LandingPhilosophy } from '@/components/landing/landing-philosophy';
+import { LandingShowcase } from '@/components/landing/landing-showcase';
+import { LANDING_SECTION_HEIGHT } from '@/components/landing/landing-shared';
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-6 text-center">
-      <h1 className="text-4xl font-semibold tracking-tight text-rack-text sm:text-5xl">
-        Rack
-      </h1>
-      <p className="mt-3 text-base text-rack-muted sm:text-lg">
-        Your digital wardrobe.
-      </p>
-      {/* Temporary dev link — will be replaced with a real landing page later */}
-      <Link
-        href="/dashboard"
-        className="mt-8 rounded-[10px] bg-rack-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-rack-accent-hover"
-      >
-        Open App →
-      </Link>
-    </main>
+    <div
+      data-landing-page="true"
+      className="flex min-h-screen flex-col overflow-x-clip bg-rack-bg text-rack-text"
+    >
+      <LandingNav />
+      <main className="flex-1">
+        <LandingHero />
+        <LandingPhilosophy />
+        <LandingFeatures />
+        <LandingHowItWorks />
+        <LandingShowcase />
+        <section
+          id="closing"
+          data-snap-section
+          className={`flex flex-col ${LANDING_SECTION_HEIGHT}`}
+        >
+          <LandingCta />
+          <LandingFooter />
+        </section>
+      </main>
+    </div>
   );
 }
-
-
-

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
 export default function SignupPage() {
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -19,6 +20,12 @@ export default function SignupPage() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    const trimmedName = fullName.trim();
+    if (!trimmedName) {
+      setError('Please enter your full name.');
+      return;
+    }
 
     // Validate matching passwords before sending request
     if (password !== confirmPassword) {
@@ -38,6 +45,11 @@ export default function SignupPage() {
       const { data, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
+        options: {
+          data: {
+            full_name: trimmedName,
+          },
+        },
       });
 
       if (signUpError) {
@@ -69,17 +81,35 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-rack-bg px-4 py-12">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-rack-bg px-4 py-14 sm:py-12">
+      <Link
+        href="/"
+        className="absolute top-6 left-6 inline-flex items-center gap-1.5 text-xs font-medium text-rack-muted transition-colors hover:text-rack-accent sm:top-8 sm:left-8"
+      >
+        <svg
+          className="h-3.5 w-3.5 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.75}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+        </svg>
+        <span>Back to home</span>
+      </Link>
+
       <div className="w-full max-w-sm space-y-6">
         {/* Brand Lockup Header */}
         <div className="flex flex-col items-center text-center">
-          <Link href="/" className="mb-3 block">
+          <Link href="/" className="mb-3 block transition-opacity hover:opacity-85" aria-label="Rack home">
             <Image
-              src="/brand/rack-lockup.svg"
+              src="/brand/rack-logo.png"
               alt="Rack"
-              width={80}
-              height={40}
-              priority
+              width={108}
+              height={36}
+              loading="eager"
+              className="object-contain"
             />
           </Link>
           <h1 className="text-xl font-semibold tracking-tight text-rack-text">
@@ -131,6 +161,22 @@ export default function SignupPage() {
           /* Signup Form Card */
           <div className="rounded-xl border border-rack-border bg-rack-surface p-6 shadow-xs">
             <form onSubmit={handleSignup} className="space-y-4">
+              <div>
+                <label htmlFor="full-name" className="block text-xs font-medium text-rack-text">
+                  Full name
+                </label>
+                <input
+                  id="full-name"
+                  type="text"
+                  required
+                  autoComplete="name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Alex Mercer"
+                  className="mt-1.5 block w-full rounded-lg border border-rack-border bg-rack-bg px-3 py-2 text-sm text-rack-text placeholder-rack-muted/60 focus:border-rack-accent focus:outline-hidden"
+                />
+              </div>
+
               <div>
                 <label htmlFor="email" className="block text-xs font-medium text-rack-text">
                   Email address

@@ -35,6 +35,59 @@
 }
 
 /* ─── Base Styles ───────────────────────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
+}
+
+html:has([data-landing-page="true"]) {
+  --landing-nav-height: 116px;
+  scroll-padding-top: var(--landing-nav-height);
+}
+
+@media (min-width: 768px) {
+  html:has([data-landing-page="true"]) {
+    --landing-nav-height: 89px;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 700px) {
+  html:has([data-landing-page="true"]) {
+    scroll-snap-type: y mandatory;
+  }
+
+  html:has([data-landing-page="true"]) [data-snap-section] {
+    scroll-snap-align: start;
+  }
+}
+
+@keyframes landing-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.landing-marquee-track {
+  animation: landing-marquee-scroll 52s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  html:has([data-landing-page="true"]) {
+    scroll-snap-type: none;
+  }
+
+  .landing-marquee-track {
+    animation: none;
+  }
+}
+
 body {
   background: var(--rack-bg);
   color: var(--rack-text);

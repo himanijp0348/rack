@@ -1,0 +1,814 @@
+/* 16.5-second continuous physical-to-digital-to-outfit hero loop
+ *
+ * Timeline (16.5s total, infinite):
+ *  0.00s –  1.05s (  0.00% –  6.36%): Stationary physical rack on #FAF9F7
+ *  1.05s –  3.05s (  6.36% – 18.48%): Continuous sweater+hanger extraction while rack fades
+ *  3.05s –  3.90s ( 18.48% – 23.64%): Hanger lifts upward & fades out; sweater stationary
+ *  3.90s –  5.30s ( 23.64% – 32.12%): Minimal AI scanning (brackets, burgundy scan line, indicators)
+ *  5.30s –  6.60s ( 32.12% – 40.00%): Digital card formation (Cable-knit Sweater)
+ *  6.60s –  8.11s ( 40.00% – 49.15%): 3x2 wardrobe grid entrance (all 6 cards visible & unselected)
+ *  8.11s –  8.75s ( 49.15% – 53.03%): Hold completed 6-card unselected grid (~0.64s)
+ *  8.75s –  9.95s ( 53.03% – 60.30%): Sequential outfit selection (~230ms stagger: sweater, jeans, blazer)
+ *  9.95s – 12.00s ( 60.30% – 72.73%): Unselected cards & card chrome fade; 3 garments glide at full opacity to flat lay
+ * 12.05s – 12.85s ( 73.03% – 77.88%): Reveal "Your outfit." & "Three pieces. One look."
+ * 12.85s – 15.55s ( 77.88% – 94.24%): Hold final outfit (~2.7s)
+ * 15.55s – 16.50s ( 94.24% –100.00%): Smooth cross-transition back to opening rack
+ */
+
+.hero-seq-root {
+  --hero-ease: cubic-bezier(0.32, 0.04, 0.22, 1);
+  --extract-ease: cubic-bezier(0.25, 0.08, 0.25, 1);
+  --outfit-ease: cubic-bezier(0.34, 0.04, 0.22, 1);
+}
+
+.hero-seq-root[data-paused='true'] * {
+  animation-play-state: paused !important;
+}
+
+/* ── 1. Stationary physical rack, fade during extraction, gentle return at 15.85s–16.5s ─ */
+@keyframes hero-rack-full {
+  0%,
+  6.36% {
+    opacity: 1;
+  }
+  18.12%,
+  96.06% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.hero-anim-rack-full {
+  animation: hero-rack-full 16.5s var(--hero-ease) infinite;
+  will-change: opacity;
+}
+
+@keyframes hero-rack-shadow {
+  0%,
+  6.36% {
+    opacity: 1;
+  }
+  18.12%,
+  96.06% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.hero-anim-rack-shadow {
+  animation: hero-rack-shadow 16.5s var(--hero-ease) infinite;
+  will-change: opacity;
+}
+
+@keyframes hero-rack-slot-mask {
+  0%,
+  5.7% {
+    opacity: 0;
+  }
+  6.36% {
+    opacity: 1;
+  }
+  18.12%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.hero-anim-rack-slot-mask {
+  animation: hero-rack-slot-mask 16.5s linear infinite;
+}
+
+/* ── 2. Continuous sweater + hanger extraction to center (0.85s – 3.9s) ───── */
+@keyframes hero-sweater-group-lift {
+  0%,
+  5.15% {
+    opacity: 0;
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+  6.36% {
+    opacity: 1;
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+  18.48%,
+  23.88% {
+    opacity: 1;
+    transform: translate3d(136.37%, 34.95%, 0) scale(var(--extract-scale, 1.441));
+  }
+  24.97%,
+  100% {
+    opacity: 0;
+    transform: translate3d(136.37%, 34.95%, 0) scale(var(--extract-scale, 1.441));
+  }
+}
+
+.hero-anim-sweater-group-lift {
+  transform-origin: 50% 58%;
+  animation: hero-sweater-group-lift 16.5s var(--hero-ease) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes hero-sweater-extract-sway {
+  0%,
+  6.36% {
+    transform: rotate(0deg);
+  }
+  12.42% {
+    transform: rotate(-1.4deg);
+  }
+  18.48%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.hero-anim-sweater-extract-sway {
+  transform-origin: 50% 10%;
+  animation: hero-sweater-extract-sway 16.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* ── 3. Smooth hanger lift-off while sweater stays stationary (3.05s – 3.9s) ─ */
+@keyframes hero-hanger-detach {
+  0%,
+  18.48% {
+    opacity: 1;
+    transform: translate3d(0%, 0%, 0) rotate(0deg);
+  }
+  23.64%,
+  50% {
+    opacity: 0;
+    transform: translate3d(0%, -52%, 0) rotate(-3deg);
+  }
+  51%,
+  100% {
+    opacity: 1;
+    transform: translate3d(0%, 0%, 0) rotate(0deg);
+  }
+}
+
+.hero-anim-hanger-detach {
+  transform-origin: 50% 10%;
+  animation: hero-hanger-detach 16.5s var(--hero-ease) infinite;
+  will-change: transform, opacity;
+}
+
+/* ── 4. Centered sweater for AI scan (3.9s–5.3s) → Single Card (5.3s–6.6s) ── */
+@keyframes hero-sweater-center {
+  0%,
+  23.45% {
+    opacity: 0;
+    transform: translate3d(0, 16%, 0) scale(1);
+  }
+  24.55% {
+    opacity: 1;
+    transform: translate3d(0, 16%, 0) scale(1);
+  }
+  32.12% {
+    opacity: 1;
+    transform: translate3d(0, 16%, 0) scale(1);
+  }
+  37.45%,
+  40% {
+    opacity: 1;
+    transform: translate3d(0, 0%, 0) scale(0.84);
+  }
+  44.3%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0%, 0) scale(0.84);
+  }
+}
+
+.hero-anim-sweater-center {
+  transform-origin: center center;
+  animation: hero-sweater-center 16.5s var(--hero-ease) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes hero-scan-brackets {
+  0%,
+  23.64% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  25.64% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  31.21% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  33.7%,
+  100% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.hero-anim-scan-brackets {
+  animation: hero-scan-brackets 16.5s var(--hero-ease) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes hero-scan-line {
+  0%,
+  24.24% {
+    opacity: 0;
+    top: 4%;
+  }
+  25.76% {
+    opacity: 1;
+    top: 8%;
+  }
+  30.91% {
+    opacity: 1;
+    top: 90%;
+  }
+  32.3%,
+  100% {
+    opacity: 0;
+    top: 94%;
+  }
+}
+
+.hero-anim-scan-line {
+  animation: hero-scan-line 16.5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  will-change: top, opacity;
+}
+
+@keyframes hero-scan-tag-1 {
+  0%,
+  25.88% {
+    opacity: 0;
+    transform: translate3d(-4px, 0, 0);
+  }
+  27.58% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  31.21% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  33.1%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes hero-scan-tag-2 {
+  0%,
+  27.27% {
+    opacity: 0;
+    transform: translate3d(4px, 0, 0);
+  }
+  28.97% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  31.21% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  33.1%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes hero-scan-tag-3 {
+  0%,
+  28.67% {
+    opacity: 0;
+    transform: translate3d(-4px, 0, 0);
+  }
+  30.42% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  31.52% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  33.4%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+.hero-anim-scan-tag-1 {
+  animation: hero-scan-tag-1 16.5s var(--hero-ease) infinite;
+}
+.hero-anim-scan-tag-2 {
+  animation: hero-scan-tag-2 16.5s var(--hero-ease) infinite;
+}
+.hero-anim-scan-tag-3 {
+  animation: hero-scan-tag-3 16.5s var(--hero-ease) infinite;
+}
+
+/* ── 5. Single digital card wrapper (5.3s – 6.6s → glides to Grid Slot 1) ──── */
+@keyframes hero-single-card-wrap {
+  0%,
+  40% {
+    opacity: 1;
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+  42.55% {
+    opacity: 1;
+    transform: translate3d(-24%, -18%, 0) scale(0.71);
+  }
+  44.73%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-34%, -26%, 0) scale(0.56);
+  }
+}
+
+.hero-anim-single-card-wrap {
+  animation: hero-single-card-wrap 16.5s var(--hero-ease) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes hero-card-shell {
+  0%,
+  31.9% {
+    opacity: 0;
+    transform: scale(0.95) translate3d(0, 8px, 0);
+  }
+  37.45%,
+  46% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  47%,
+  100% {
+    opacity: 0;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.hero-anim-card-shell {
+  animation: hero-card-shell 16.5s var(--hero-ease) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes hero-card-meta {
+  0%,
+  33.7% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  39.03%,
+  46% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  47%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-anim-card-meta {
+  animation: hero-card-meta 16.5s var(--hero-ease) infinite;
+  will-change: transform, opacity;
+}
+
+/* ── 6. 3x2 Wardrobe Grid entrances (6.6s – 8.11s, all unselected) ───────── */
+@keyframes hero-grid-first-chrome {
+  0%,
+  40.97% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  44.73%,
+  66% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  67%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.hero-anim-grid-card-1-enter {
+  opacity: 0;
+  animation: hero-grid-first-chrome 16.5s var(--hero-ease) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes hero-grid-stagger-2 {
+  0%,
+  42.42% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.94);
+  }
+  45.76%,
+  66% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  67%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hero-grid-stagger-3 {
+  0%,
+  43.27% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.94);
+  }
+  46.61%,
+  66% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  67%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hero-grid-stagger-4 {
+  0%,
+  44.12% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.94);
+  }
+  47.45%,
+  66% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  67%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hero-grid-stagger-5 {
+  0%,
+  44.97% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.94);
+  }
+  48.3%,
+  66% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  67%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hero-grid-stagger-6 {
+  0%,
+  45.82% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.94);
+  }
+  49.15%,
+  66% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  67%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.hero-anim-grid-card-2-enter {
+  opacity: 0;
+  animation: hero-grid-stagger-2 16.5s var(--outfit-ease) infinite;
+  will-change: transform, opacity;
+}
+.hero-anim-grid-card-3-enter {
+  opacity: 0;
+  animation: hero-grid-stagger-3 16.5s var(--outfit-ease) infinite;
+  will-change: transform, opacity;
+}
+.hero-anim-grid-card-4-enter {
+  opacity: 0;
+  animation: hero-grid-stagger-4 16.5s var(--outfit-ease) infinite;
+  will-change: transform, opacity;
+}
+.hero-anim-grid-card-5-enter {
+  opacity: 0;
+  animation: hero-grid-stagger-5 16.5s var(--outfit-ease) infinite;
+  will-change: transform, opacity;
+}
+.hero-anim-grid-card-6-enter {
+  opacity: 0;
+  animation: hero-grid-stagger-6 16.5s var(--outfit-ease) infinite;
+  will-change: transform, opacity;
+}
+
+/* Unselected cards fade away cleanly at 9.95s – 10.65s */
+@keyframes hero-grid-unselected-fade {
+  0%,
+  60.3% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  64.55%,
+  94% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  95%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hero-anim-grid-unselected-fade {
+  animation: hero-grid-unselected-fade 16.5s var(--hero-ease) infinite;
+  will-change: transform, opacity;
+}
+
+/* Selected cards' frame (background, border, labels) dissolves at 9.95s–10.60s */
+@keyframes hero-selected-card-chrome {
+  0%,
+  60.3% {
+    opacity: 1;
+  }
+  64.24%,
+  94% {
+    opacity: 0;
+  }
+  95%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.hero-anim-selected-card-chrome {
+  animation: hero-selected-card-chrome 16.5s var(--hero-ease) infinite;
+  will-change: opacity;
+}
+
+/* ── 7. Sequential outfit selection borders & checkmarks (8.75s, +230ms each) ─ */
+@keyframes hero-select-ring-1 {
+  0%,
+  53.03% {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  54.79%,
+  60.3% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  64.24%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-select-ring-2 {
+  0%,
+  54.42% {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  56.18%,
+  60.3% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  64.24%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-select-ring-3 {
+  0%,
+  55.82% {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  57.58%,
+  60.3% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  64.24%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.hero-anim-select-ring-1 {
+  opacity: 0;
+  animation: hero-select-ring-1 16.5s var(--hero-ease) infinite;
+}
+.hero-anim-select-ring-2 {
+  opacity: 0;
+  animation: hero-select-ring-2 16.5s var(--hero-ease) infinite;
+}
+.hero-anim-select-ring-3 {
+  opacity: 0;
+  animation: hero-select-ring-3 16.5s var(--hero-ease) infinite;
+}
+
+/* ── 8. Continuous direct card-to-outfit transforms, 2.7s hold, gentle exit ─ */
+@keyframes hero-garment-to-outfit-sweater {
+  0%,
+  42.18% {
+    opacity: 0;
+    transform: translate3d(0%, 0%, 0) scale(0.96) rotate(0deg);
+  }
+  44.55%,
+  61.52% {
+    opacity: 1;
+    transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg);
+  }
+  72.73%,
+  94.24% {
+    opacity: 1;
+    transform: translate3d(var(--outfit-tx), var(--outfit-ty), 0)
+      scale(var(--outfit-sc))
+      rotate(var(--outfit-rot));
+  }
+  97.27%,
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--outfit-tx), var(--outfit-ty), 0)
+      scale(calc(var(--outfit-sc) * 0.985))
+      rotate(var(--outfit-rot));
+  }
+}
+
+@keyframes hero-garment-to-outfit-jeans {
+  0%,
+  43.27% {
+    opacity: 0;
+    transform: translate3d(0%, 12px, 0) scale(0.94) rotate(0deg);
+  }
+  46.61%,
+  61.88% {
+    opacity: 1;
+    transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg);
+  }
+  72.73%,
+  94.24% {
+    opacity: 1;
+    transform: translate3d(var(--outfit-tx), var(--outfit-ty), 0)
+      scale(var(--outfit-sc))
+      rotate(var(--outfit-rot));
+  }
+  97.27%,
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--outfit-tx), var(--outfit-ty), 0)
+      scale(calc(var(--outfit-sc) * 0.985))
+      rotate(var(--outfit-rot));
+  }
+}
+
+@keyframes hero-garment-to-outfit-blazer {
+  0%,
+  44.12% {
+    opacity: 0;
+    transform: translate3d(0%, 12px, 0) scale(0.94) rotate(0deg);
+  }
+  47.45%,
+  62.18% {
+    opacity: 1;
+    transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg);
+  }
+  72.73%,
+  94.24% {
+    opacity: 1;
+    transform: translate3d(var(--outfit-tx), var(--outfit-ty), 0)
+      scale(var(--outfit-sc))
+      rotate(var(--outfit-rot));
+  }
+  97.27%,
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--outfit-tx), var(--outfit-ty), 0)
+      scale(calc(var(--outfit-sc) * 0.985))
+      rotate(var(--outfit-rot));
+  }
+}
+
+.hero-anim-garment-outfit-sweater {
+  opacity: 0;
+  transform-origin: center center;
+  animation: hero-garment-to-outfit-sweater 16.5s var(--outfit-ease) infinite;
+  will-change: transform, opacity;
+}
+.hero-anim-garment-outfit-jeans {
+  opacity: 0;
+  transform-origin: center center;
+  animation: hero-garment-to-outfit-jeans 16.5s var(--outfit-ease) infinite;
+  will-change: transform, opacity;
+}
+.hero-anim-garment-outfit-blazer {
+  opacity: 0;
+  transform-origin: center center;
+  animation: hero-garment-to-outfit-blazer 16.5s var(--outfit-ease) infinite;
+  will-change: transform, opacity;
+}
+
+/* ── 9. Final outfit copy reveal, ~2.7s hold, gentle exit ─────────────────── */
+@keyframes hero-outfit-copy {
+  0%,
+  73.03% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  77.88%,
+  94.24% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  97.27%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.hero-anim-outfit-copy {
+  opacity: 0;
+  animation: hero-outfit-copy 16.5s var(--outfit-ease) infinite;
+  will-change: transform, opacity;
+}
+
+/* ── Reduced motion: static final outfit presentation ─────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .hero-anim-rack-full,
+  .hero-anim-rack-shadow,
+  .hero-anim-rack-slot-mask,
+  .hero-anim-sweater-group-lift,
+  .hero-anim-sweater-extract-sway,
+  .hero-anim-hanger-detach,
+  .hero-anim-sweater-center,
+  .hero-anim-scan-brackets,
+  .hero-anim-scan-line,
+  .hero-anim-scan-tag-1,
+  .hero-anim-scan-tag-2,
+  .hero-anim-scan-tag-3,
+  .hero-anim-single-card-wrap,
+  .hero-anim-card-shell,
+  .hero-anim-card-meta,
+  .hero-anim-grid-card-1-enter,
+  .hero-anim-grid-card-2-enter,
+  .hero-anim-grid-card-3-enter,
+  .hero-anim-grid-card-4-enter,
+  .hero-anim-grid-card-5-enter,
+  .hero-anim-grid-card-6-enter,
+  .hero-anim-grid-unselected-fade,
+  .hero-anim-selected-card-chrome,
+  .hero-anim-select-ring-1,
+  .hero-anim-select-ring-2,
+  .hero-anim-select-ring-3 {
+    animation: none;
+    opacity: 0;
+    transform: none;
+  }
+
+  .hero-anim-garment-outfit-sweater,
+  .hero-anim-garment-outfit-jeans,
+  .hero-anim-garment-outfit-blazer {
+    animation: none;
+    opacity: 1;
+    transform: translate3d(var(--outfit-tx), var(--outfit-ty), 0)
+      scale(var(--outfit-sc))
+      rotate(var(--outfit-rot));
+  }
+
+  .hero-anim-outfit-copy {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

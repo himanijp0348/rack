@@ -1,9 +1,21 @@
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
 import Nav from './nav';
 
 // This layout wraps all authenticated app pages: /dashboard, /wardrobe, /outfits, /profile.
 // It renders a sticky left sidebar (Nav) + a scrollable main content area.
 // The root app/layout.tsx still wraps this with <html> and <body>.
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (error || !user) {
+    redirect('/login');
+  }
+
   return (
     <div className="flex min-h-screen">
       {/* ── Sidebar — sticky so it stays visible while main content scrolls ── */}

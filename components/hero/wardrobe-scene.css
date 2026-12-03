@@ -1,0 +1,28 @@
+@keyframes rack-garment-sway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--rack-base-rotate, 0deg) - var(--rack-sway-amp, 0.35deg)))
+      scale(var(--rack-depth-scale, 1));
+  }
+  50% {
+    transform: rotate(calc(var(--rack-base-rotate, 0deg) + var(--rack-sway-amp, 0.35deg)))
+      scale(var(--rack-depth-scale, 1));
+  }
+}
+
+.rack-garment-sway {
+  animation-name: rack-garment-sway;
+  animation-duration: var(--rack-sway-duration, 8s);
+  animation-delay: var(--rack-sway-delay, 0s);
+  animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rack-garment-sway {
+    animation: none;
+    transform: rotate(var(--rack-base-rotate, 0deg))
+      scale(var(--rack-depth-scale, 1));
+  }
+}

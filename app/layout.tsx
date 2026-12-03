@@ -15,6 +15,14 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Rack — Your Digital Wardrobe",
   description: "Plan outfits and manage your wardrobe with Rack.",
+  icons: {
+    icon: [
+      { url: "/brand/rack-icon-logo.png", type: "image/png" },
+      { url: "/favicon.ico", sizes: "32x32" },
+    ],
+    shortcut: "/brand/rack-icon-logo.png",
+    apple: "/brand/rack-icon-logo.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

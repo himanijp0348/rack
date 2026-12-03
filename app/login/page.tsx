@@ -44,17 +44,35 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-rack-bg px-4 py-12">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-rack-bg px-4 py-14 sm:py-12">
+      <Link
+        href="/"
+        className="absolute top-6 left-6 inline-flex items-center gap-1.5 text-xs font-medium text-rack-muted transition-colors hover:text-rack-accent sm:top-8 sm:left-8"
+      >
+        <svg
+          className="h-3.5 w-3.5 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.75}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+        </svg>
+        <span>Back to home</span>
+      </Link>
+
       <div className="w-full max-w-sm space-y-6">
         {/* Brand Lockup Header */}
         <div className="flex flex-col items-center text-center">
-          <Link href="/" className="mb-3 block">
+          <Link href="/" className="mb-3 block transition-opacity hover:opacity-85" aria-label="Rack home">
             <Image
-              src="/brand/rack-lockup.svg"
+              src="/brand/rack-logo.png"
               alt="Rack"
-              width={80}
-              height={40}
-              priority
+              width={108}
+              height={36}
+              loading="eager"
+              className="object-contain"
             />
           </Link>
           <h1 className="text-xl font-semibold tracking-tight text-rack-text">

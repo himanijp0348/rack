@@ -1,0 +1,14 @@
+/* Scoped optical proportion refinement for Instrument Serif display headings on Dashboard only */
+.dashboard-serif-display {
+  display: inline-block;
+  max-width: 95%;
+  transform: scale(1.05, 0.96);
+  transform-origin: left center;
+}
+
+.dashboard-serif-display-center {
+  display: inline-block;
+  max-width: 95%;
+  transform: scale(1.05, 0.96);
+  transform-origin: center center;
+}
