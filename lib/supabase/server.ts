@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
@@ -26,3 +27,19 @@ export async function createClient() {
     }
   );
 }
+
+/**
+ * Request-scoped Supabase server client shared within a single RSC render pass.
+ * Never caches across HTTP requests or user sessions.
+ */
+export const getServerClient = cache(async () => createClient());
+
+/**
+ * Request-scoped verified user lookup (`supabase.auth.getUser()`).
+ * Deduplicates Auth API calls across app/(app)/layout.tsx and nested Server Components
+ * within the same request while preserving strict per-request server session verification.
+ */
+export const getAuthenticatedUser = cache(async () => {
+  const supabase = await getServerClient();
+  return supabase.auth.getUser();
+});

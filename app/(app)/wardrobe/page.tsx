@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { getAuthenticatedUser, getServerClient } from '@/lib/supabase/server';
+import { createSignedWardrobeUrlMap } from '@/lib/storage/signed-urls';
 import { WardrobeCatalog } from '@/components/wardrobe/wardrobe-catalog';
 import type { CollectionItem, WardrobeCollection, WardrobeItem } from '@/types/clothing';
 
@@ -17,12 +18,12 @@ function isMissingRelationError(error: { code?: string; message?: string } | nul
 }
 
 export default async function WardrobePage() {
-  const supabase = await createClient();
+  const supabase = await getServerClient();
 
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await getAuthenticatedUser();
 
   if (authError || !user) {
     redirect('/login');
@@ -79,23 +80,7 @@ export default async function WardrobePage() {
     ? []
     : ((membershipsResult.data ?? []) as CollectionItem[]);
 
-  // Generate signed URLs once on load for private bucket images
-  const imagePaths = Array.from(new Set(items.map((item) => item.image_url).filter(Boolean)));
-  const signedUrlMap: Record<string, string> = {};
-
-  if (imagePaths.length > 0) {
-    const { data: signedUrlsData, error: signedUrlsError } = await supabase.storage
-      .from('wardrobe-images')
-      .createSignedUrls(imagePaths, 60 * 60);
-
-    if (!signedUrlsError && signedUrlsData) {
-      for (const result of signedUrlsData) {
-        if (result.signedUrl && result.path) {
-          signedUrlMap[result.path] = result.signedUrl;
-        }
-      }
-    }
-  }
+  const signedUrlMap = await createSignedWardrobeUrlMap(supabase, user.id, items);
 
   return (
     <WardrobeCatalog

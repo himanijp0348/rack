@@ -6,7 +6,7 @@ import {
   hydrateOutfitsWithItems,
   isMissingOutfitsSchemaError,
 } from '@/lib/outfits/outfits-utils';
-import { createClient } from '@/lib/supabase/server';
+import { getAuthenticatedUser, getServerClient } from '@/lib/supabase/server';
 import type { OutfitRecord, WardrobeItem } from '@/types/clothing';
 
 export const dynamic = 'force-dynamic';
@@ -23,12 +23,12 @@ export default async function EditOutfitPage({ params }: EditOutfitPageProps) {
   if (!UUID_REGEX.test(id)) {
     notFound();
   }
-  const supabase = await createClient();
+  const supabase = await getServerClient();
 
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await getAuthenticatedUser();
 
   if (authError || !user) {
     redirect('/login');
@@ -109,10 +109,11 @@ export default async function EditOutfitPage({ params }: EditOutfitPageProps) {
     wardrobeItems
   );
 
-  const signedUrlMap = await createSignedWardrobeUrlMap(supabase, wardrobeItems);
+  const signedUrlMap = await createSignedWardrobeUrlMap(supabase, user.id, wardrobeItems);
 
   return (
     <OutfitBuilder
+      userId={user.id}
       mode="edit"
       initialOutfit={hydratedOutfit}
       wardrobeItems={wardrobeItems}

@@ -10,6 +10,7 @@ import {
 import { Instrument_Serif, Manrope } from 'next/font/google';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { clearSignedUrlCache } from '@/lib/storage/client-signed-url-cache';
 import { createClient } from '@/lib/supabase/client';
 import './profile.css';
 
@@ -511,6 +512,7 @@ export function ProfileView({ initialUser }: ProfileViewProps) {
         throw error;
       }
 
+      clearSignedUrlCache();
       router.replace('/login');
       router.refresh();
     } catch (err: unknown) {

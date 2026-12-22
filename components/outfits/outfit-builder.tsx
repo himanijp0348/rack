@@ -16,6 +16,7 @@ import {
   type GarmentMetricsLookup,
 } from '@/lib/outfits/garment-positioning';
 import { measureGarmentImageMetrics } from '@/lib/outfits/image-bounds';
+import { useStableSignedUrlMap } from '@/lib/storage/client-signed-url-cache';
 import { createClient } from '@/lib/supabase/client';
 import { formatCategoryLabel, getCategoryTabs } from '@/components/wardrobe/wardrobe-utils';
 import type {
@@ -41,6 +42,7 @@ const manrope = Manrope({
 });
 
 interface OutfitBuilderProps {
+  userId: string;
   mode: 'create' | 'edit';
   initialOutfit?: OutfitWithItems;
   wardrobeItems: WardrobeItem[];
@@ -63,13 +65,18 @@ function buildStateSignature(
 }
 
 export function OutfitBuilder({
+  userId,
   mode,
   initialOutfit,
   wardrobeItems,
-  signedUrlMap,
+  signedUrlMap: serverSignedUrlMap,
   outfitsSchemaReady,
 }: OutfitBuilderProps) {
   const router = useRouter();
+  const { signedUrlMap, handleImageError } = useStableSignedUrlMap(
+    userId,
+    serverSignedUrlMap
+  );
 
   const itemsById = useMemo(
     () => new Map(wardrobeItems.map((item) => [item.id, item])),
@@ -797,7 +804,7 @@ export function OutfitBuilder({
           ) : (
             <div className="mt-3.5 min-h-[300px] max-h-[540px] flex-1 overflow-y-auto pr-1 lg:max-h-[calc(100vh-14.5rem)]">
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
-                {filteredWardrobeItems.map((item) => {
+                {filteredWardrobeItems.map((item, index) => {
                   const isSelected = selectedIds.has(item.id);
                   const imageUrl = signedUrlMap[item.image_url] ?? '';
                   const categoryStyle = getCategoryStyle(item.category);
@@ -822,6 +829,9 @@ export function OutfitBuilder({
                           <img
                             src={imageUrl}
                             alt={item.item_name}
+                            decoding="async"
+                            loading={index < 8 ? undefined : 'lazy'}
+                            onError={() => handleImageError(item.image_url, imageUrl)}
                             onLoad={(event) => {
                               const img = event.currentTarget;
                               if (img.naturalWidth > 0 && img.naturalHeight > 0) {
@@ -908,6 +918,8 @@ export function OutfitBuilder({
               <OutfitPreview
                 items={composition}
                 signedUrlMap={signedUrlMap}
+                eagerImages
+                onImageError={handleImageError}
                 emptyTitle="Style your look"
                 emptySubtitle="Select garments from your wardrobe on the left to see them arranged together."
                 onImageRatioMeasured={handleImageRatioMeasured}
@@ -1014,6 +1026,12 @@ export function OutfitBuilder({
                             <img
                               src={imageUrl}
                               alt={itemName}
+                              decoding="async"
+                              onError={() => {
+                                if (item?.image_url) {
+                                  handleImageError(item.image_url, imageUrl);
+                                }
+                              }}
                               className="h-full w-full object-contain"
                             />
                           ) : (

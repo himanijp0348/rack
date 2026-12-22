@@ -1,5 +1,8 @@
+'use client';
+
 import { Instrument_Serif, Manrope } from 'next/font/google';
 import Link from 'next/link';
+import { useStableSignedUrlMap } from '@/lib/storage/client-signed-url-cache';
 import type { WardrobeItem } from '@/types/clothing';
 import './dashboard.css';
 import { DashboardGreeting } from './dashboard-greeting';
@@ -23,6 +26,7 @@ const manrope = Manrope({
 });
 
 interface DashboardViewProps {
+  userId: string;
   firstName: string | null;
   dateKey: string;
   items: WardrobeItem[];
@@ -30,11 +34,16 @@ interface DashboardViewProps {
 }
 
 export function DashboardView({
+  userId,
   firstName,
   dateKey,
   items,
-  signedUrlMap,
+  signedUrlMap: serverSignedUrlMap,
 }: DashboardViewProps) {
+  const { signedUrlMap, handleImageError } = useStableSignedUrlMap(
+    userId,
+    serverSignedUrlMap
+  );
   const totalItems = items.length;
   const distinctCategories = new Set(items.map((item) => item.category)).size;
   const favouritesCount = items.filter((item) => item.is_favorite).length;
@@ -234,6 +243,8 @@ export function DashboardView({
                             <img
                               src={imageUrl}
                               alt={item.item_name}
+                              decoding="async"
+                              onError={() => handleImageError(item.image_url, imageUrl)}
                               className="h-full w-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-[1.03]"
                             />
                           ) : (
@@ -325,6 +336,8 @@ export function DashboardView({
                         <img
                           src={imageUrl}
                           alt={item.item_name}
+                          decoding="async"
+                          onError={() => handleImageError(item.image_url, imageUrl)}
                           className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       ) : (

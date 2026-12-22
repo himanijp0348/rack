@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { getCategoryStyle } from '@/lib/constants/category-colors';
+import { useStableSignedUrlMap } from '@/lib/storage/client-signed-url-cache';
 import { createClient } from '@/lib/supabase/client';
 import type { CollectionItem, WardrobeCollection, WardrobeItem } from '@/types/clothing';
 import './wardrobe.css';
@@ -105,7 +106,11 @@ export function WardrobeCatalog({
   const [isFiltersOpen, setIsFiltersOpen] = useState<boolean>(false);
 
   const [itemOverrides, setItemOverrides] = useState<Record<string, Partial<WardrobeItem>>>({});
-  const [extraSignedUrls, setExtraSignedUrls] = useState<Record<string, string>>({});
+  const {
+    signedUrlMap: effectiveSignedUrlMap,
+    updateCachedUrl,
+    handleImageError,
+  } = useStableSignedUrlMap(userId, signedUrlMap);
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const [pendingFavoriteIds, setPendingFavoriteIds] = useState<Record<string, boolean>>({});
   const [pendingRemoveIds, setPendingRemoveIds] = useState<Record<string, boolean>>({});
@@ -163,11 +168,6 @@ export function WardrobeCatalog({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [detailMenuOpen]);
-
-  const effectiveSignedUrlMap = useMemo(
-    () => ({ ...signedUrlMap, ...extraSignedUrls }),
-    [signedUrlMap, extraSignedUrls]
-  );
 
   const allItems = useMemo(() => {
     const deletedSet = new Set(deletedIds);
@@ -924,10 +924,10 @@ export function WardrobeCatalog({
         }
 
         if (payload.signedUrl) {
-          setExtraSignedUrls((prev) => ({
-            ...prev,
-            [payload.image_url!]: payload.signedUrl!,
-          }));
+          if (item.image_url && item.image_url !== payload.image_url) {
+            updateCachedUrl(item.image_url, '');
+          }
+          updateCachedUrl(payload.image_url, payload.signedUrl);
         }
 
         setItemOverrides((prev) => ({
@@ -951,7 +951,7 @@ export function WardrobeCatalog({
         };
       }
     },
-    [router, userId]
+    [router, updateCachedUrl, userId]
   );
 
   const removeAppliedFilterChip = (
@@ -1336,16 +1336,18 @@ export function WardrobeCatalog({
         </div>
       ) : viewMode === 'list' ? (
         <div className="divide-y divide-rack-border overflow-hidden rounded-xl border border-rack-border bg-rack-surface">
-          {filteredItems.map((item) => (
+          {filteredItems.map((item, index) => (
             <WardrobeItemCard
               key={item.id}
               item={item}
               imageUrl={effectiveSignedUrlMap[item.image_url] ?? ''}
               viewMode="list"
+              eager={index < 8}
               isFavoritePending={Boolean(pendingFavoriteIds[item.id])}
               isRemovePending={Boolean(pendingRemoveIds[item.id])}
               onToggleFavorite={handleToggleFavorite}
               onSelectItem={handleOpenDrawer}
+              onImageError={handleImageError}
               onRemoveFromCollection={
                 isCollectionDetailView && selectedCollection
                   ? (target) => handleRemoveItemFromCollection(selectedCollection.id, target)
@@ -1356,16 +1358,18 @@ export function WardrobeCatalog({
         </div>
       ) : viewMode === 'compact' ? (
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8">
-          {filteredItems.map((item) => (
+          {filteredItems.map((item, index) => (
             <WardrobeItemCard
               key={item.id}
               item={item}
               imageUrl={effectiveSignedUrlMap[item.image_url] ?? ''}
               viewMode="compact"
+              eager={index < 16}
               isFavoritePending={Boolean(pendingFavoriteIds[item.id])}
               isRemovePending={Boolean(pendingRemoveIds[item.id])}
               onToggleFavorite={handleToggleFavorite}
               onSelectItem={handleOpenDrawer}
+              onImageError={handleImageError}
               onRemoveFromCollection={
                 isCollectionDetailView && selectedCollection
                   ? (target) => handleRemoveItemFromCollection(selectedCollection.id, target)
@@ -1376,16 +1380,18 @@ export function WardrobeCatalog({
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 xl:gap-5">
-          {filteredItems.map((item) => (
+          {filteredItems.map((item, index) => (
             <WardrobeItemCard
               key={item.id}
               item={item}
               imageUrl={effectiveSignedUrlMap[item.image_url] ?? ''}
               viewMode="grid"
+              eager={index < 10}
               isFavoritePending={Boolean(pendingFavoriteIds[item.id])}
               isRemovePending={Boolean(pendingRemoveIds[item.id])}
               onToggleFavorite={handleToggleFavorite}
               onSelectItem={handleOpenDrawer}
+              onImageError={handleImageError}
               onRemoveFromCollection={
                 isCollectionDetailView && selectedCollection
                   ? (target) => handleRemoveItemFromCollection(selectedCollection.id, target)
@@ -1682,7 +1688,7 @@ export function WardrobeCatalog({
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {collections.map((collection) => {
+                {collections.map((collection, index) => {
                   const members = activeItemsByCollection.get(collection.id) ?? [];
                   return (
                     <CollectionCard
@@ -1691,9 +1697,11 @@ export function WardrobeCatalog({
                       previewItems={members.slice(0, 4)}
                       activeItemCount={members.length}
                       signedUrlMap={effectiveSignedUrlMap}
+                      eager={index < 4}
                       onOpen={handleOpenCollection}
                       onRename={setRenamingCollection}
                       onDelete={setDeletingCollection}
+                      onImageError={handleImageError}
                     />
                   );
                 })}

@@ -1,4 +1,5 @@
 import { formatOutfitTagLabel } from '@/lib/constants/outfits';
+import { createSignedWardrobeUrlMap as createSignedWardrobeUrlMapShared } from '@/lib/storage/signed-urls';
 import type {
   OutfitCompositionItem,
   OutfitRecord,
@@ -148,31 +149,14 @@ export function filterAndSortOutfits(
 }
 
 /**
- * Generates signed URLs once for private wardrobe-images storage paths.
+ * Generates signed URLs once for private wardrobe-images storage paths,
+ * reusing per-user server-cached URLs when still safely valid.
  */
 export async function createSignedWardrobeUrlMap(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any,
+  userId: string,
   items: Pick<WardrobeItem, 'image_url'>[]
 ): Promise<Record<string, string>> {
-  const imagePaths = Array.from(new Set(items.map((item) => item.image_url).filter(Boolean)));
-  const signedUrlMap: Record<string, string> = {};
-
-  if (imagePaths.length === 0) {
-    return signedUrlMap;
-  }
-
-  const { data: signedUrlsData, error: signedUrlsError } = await supabase.storage
-    .from('wardrobe-images')
-    .createSignedUrls(imagePaths, 60 * 60);
-
-  if (!signedUrlsError && Array.isArray(signedUrlsData)) {
-    for (const result of signedUrlsData) {
-      if (result.signedUrl && result.path) {
-        signedUrlMap[result.path] = result.signedUrl;
-      }
-    }
-  }
-
-  return signedUrlMap;
+  return createSignedWardrobeUrlMapShared(supabase, userId, items);
 }

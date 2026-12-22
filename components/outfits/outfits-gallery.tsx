@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { filterAndSortOutfits } from '@/lib/outfits/outfits-utils';
+import { useStableSignedUrlMap } from '@/lib/storage/client-signed-url-cache';
 import { createClient } from '@/lib/supabase/client';
 import type { OutfitSortOption, OutfitWithItems } from '@/types/clothing';
 import './outfits.css';
@@ -27,17 +28,23 @@ const manrope = Manrope({
 type OutfitsTab = 'all' | 'favorites';
 
 interface OutfitsGalleryProps {
+  userId: string;
   initialOutfits: OutfitWithItems[];
   signedUrlMap: Record<string, string>;
   outfitsSchemaReady: boolean;
 }
 
 export function OutfitsGallery({
+  userId,
   initialOutfits,
-  signedUrlMap,
+  signedUrlMap: serverSignedUrlMap,
   outfitsSchemaReady,
 }: OutfitsGalleryProps) {
   const router = useRouter();
+  const { signedUrlMap, handleImageError } = useStableSignedUrlMap(
+    userId,
+    serverSignedUrlMap
+  );
 
   const [outfits, setOutfits] = useState<OutfitWithItems[]>(initialOutfits);
   const [activeTab, setActiveTab] = useState<OutfitsTab>('all');
@@ -503,17 +510,19 @@ export function OutfitsGallery({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {displayedOutfits.map((outfit) => (
+          {displayedOutfits.map((outfit, index) => (
             <OutfitCard
               key={outfit.id}
               outfit={outfit}
               signedUrlMap={signedUrlMap}
+              eager={index < 4}
               isFavoritePending={Boolean(pendingFavoriteIds[outfit.id])}
               isDuplicating={Boolean(duplicatingIds[outfit.id])}
               onToggleFavorite={handleToggleFavorite}
               onRename={setRenamingOutfit}
               onDuplicate={handleDuplicate}
               onDelete={setDeletingOutfit}
+              onImageError={handleImageError}
             />
           ))}
         </div>

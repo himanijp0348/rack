@@ -9,11 +9,13 @@ interface WardrobeItemCardProps {
   item: WardrobeItem;
   imageUrl: string;
   viewMode: WardrobeViewMode;
+  eager?: boolean;
   isFavoritePending: boolean;
   isRemovePending?: boolean;
   onToggleFavorite: (item: WardrobeItem) => void;
   onSelectItem: (item: WardrobeItem, triggerEl: HTMLElement | null) => void;
   onRemoveFromCollection?: (item: WardrobeItem) => void;
+  onImageError?: (storagePath: string, failedUrl: string) => void;
 }
 
 function FavoriteButton({
@@ -122,11 +124,13 @@ export function WardrobeItemCard({
   item,
   imageUrl,
   viewMode,
+  eager = false,
   isFavoritePending,
   isRemovePending = false,
   onToggleFavorite,
   onSelectItem,
   onRemoveFromCollection,
+  onImageError,
 }: WardrobeItemCardProps) {
   const categoryStyle = getCategoryStyle(item.category);
 
@@ -152,6 +156,9 @@ export function WardrobeItemCard({
             <img
               src={imageUrl}
               alt={item.item_name}
+              decoding="async"
+              loading={eager ? undefined : 'lazy'}
+              onError={() => onImageError?.(item.image_url, imageUrl)}
               className="h-full w-full object-contain p-1"
             />
           ) : (
@@ -227,6 +234,9 @@ export function WardrobeItemCard({
             <img
               src={imageUrl}
               alt={item.item_name}
+              decoding="async"
+              loading={eager ? undefined : 'lazy'}
+              onError={() => onImageError?.(item.image_url, imageUrl)}
               className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
@@ -278,6 +288,9 @@ export function WardrobeItemCard({
           <img
             src={imageUrl}
             alt={item.item_name}
+            decoding="async"
+            loading={eager ? undefined : 'lazy'}
+            onError={() => onImageError?.(item.image_url, imageUrl)}
             className="h-full w-full object-contain p-2.5 transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (

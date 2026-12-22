@@ -9,23 +9,27 @@ import { OutfitPreview } from './outfit-preview';
 interface OutfitCardProps {
   outfit: OutfitWithItems;
   signedUrlMap: Record<string, string>;
+  eager?: boolean;
   isFavoritePending: boolean;
   isDuplicating: boolean;
   onToggleFavorite: (outfit: OutfitWithItems) => void;
   onRename: (outfit: OutfitWithItems) => void;
   onDuplicate: (outfit: OutfitWithItems) => void;
   onDelete: (outfit: OutfitWithItems) => void;
+  onImageError?: (storagePath: string, failedUrl: string) => void;
 }
 
 export function OutfitCard({
   outfit,
   signedUrlMap,
+  eager = false,
   isFavoritePending,
   isDuplicating,
   onToggleFavorite,
   onRename,
   onDuplicate,
   onDelete,
+  onImageError,
 }: OutfitCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -80,6 +84,8 @@ export function OutfitCard({
           <OutfitPreview
             items={outfit.items}
             signedUrlMap={signedUrlMap}
+            eagerImages={eager}
+            onImageError={onImageError}
             compactEmpty
             emptyTitle="No pieces left"
             emptySubtitle="Garments from this outfit were deleted."

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
+import { clearSignedUrlCache } from '@/lib/storage/client-signed-url-cache';
 import { createClient } from '@/lib/supabase/client';
 
 const SIDEBAR_STORAGE_KEY = 'rack:sidebar:collapsed';
@@ -125,6 +126,7 @@ export default function Nav({ userFirstName, userInitials }: NavProps) {
   const loggingOutRef = useRef(false);
 
   const redirectToLogin = useCallback(() => {
+    clearSignedUrlCache();
     router.replace('/login');
     router.refresh();
   }, [router]);
@@ -150,6 +152,7 @@ export default function Nav({ userFirstName, userInitials }: NavProps) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
+        clearSignedUrlCache();
         redirectToLogin();
       } else if (!session) {
         void verifyActiveSession();
@@ -192,6 +195,7 @@ export default function Nav({ userFirstName, userInitials }: NavProps) {
         throw error;
       }
 
+      clearSignedUrlCache();
       redirectToLogin();
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Unable to log out. Please try again.';

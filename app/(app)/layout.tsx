@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { getAuthenticatedUser } from '@/lib/supabase/server';
 import Nav from './nav';
 
 function getSidebarUserInfo(metadata: unknown): {
@@ -30,11 +30,10 @@ function getSidebarUserInfo(metadata: unknown): {
 // This layout wraps all authenticated app pages: /dashboard, /wardrobe, /outfits, /profile.
 // It renders the collapsible sticky left sidebar (Nav) + a fluid main content area.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
   const {
     data: { user },
     error,
-  } = await supabase.auth.getUser();
+  } = await getAuthenticatedUser();
 
   if (error || !user) {
     redirect('/login');

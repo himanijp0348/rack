@@ -8,9 +8,11 @@ interface CollectionCardProps {
   previewItems: WardrobeItem[];
   activeItemCount: number;
   signedUrlMap: Record<string, string>;
+  eager?: boolean;
   onOpen: (collectionId: string) => void;
   onRename: (collection: WardrobeCollection) => void;
   onDelete: (collection: WardrobeCollection) => void;
+  onImageError?: (storagePath: string, failedUrl: string) => void;
 }
 
 export function CollectionCard({
@@ -18,9 +20,11 @@ export function CollectionCard({
   previewItems,
   activeItemCount,
   signedUrlMap,
+  eager = false,
   onOpen,
   onRename,
   onDelete,
+  onImageError,
 }: CollectionCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -106,6 +110,9 @@ export function CollectionCard({
                     <img
                       src={imageUrl}
                       alt={slotItem.item_name}
+                      decoding="async"
+                      loading={eager ? undefined : 'lazy'}
+                      onError={() => onImageError?.(slotItem.image_url, imageUrl)}
                       className="h-full w-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   ) : (

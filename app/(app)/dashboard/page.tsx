@@ -1,19 +1,20 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { getAuthenticatedUser, getServerClient } from '@/lib/supabase/server';
 import { DashboardView } from '@/components/dashboard/dashboard-view';
 import { extractFirstName, selectDiscoveryItems } from '@/components/dashboard/dashboard-utils';
+import { createSignedWardrobeUrlMap } from '@/lib/storage/signed-urls';
 import type { WardrobeItem } from '@/types/clothing';
 
 export const dynamic = 'force-dynamic';
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
+  const supabase = await getServerClient();
 
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await getAuthenticatedUser();
 
   if (authError || !user) {
     redirect('/login');
@@ -56,27 +57,14 @@ export default async function DashboardPage() {
   const recentIds = new Set(recentItems.map((item) => item.id));
   const discoveryItems = selectDiscoveryItems(items, recentIds, dateKey, 4);
 
-  const imagePaths = Array.from(
-    new Set([...discoveryItems, ...recentItems].map((item) => item.image_url).filter(Boolean))
-  );
-
-  const signedUrlMap: Record<string, string> = {};
-  if (imagePaths.length > 0) {
-    const { data: signedUrlsData, error: signedUrlsError } = await supabase.storage
-      .from('wardrobe-images')
-      .createSignedUrls(imagePaths, 60 * 60);
-
-    if (!signedUrlsError && signedUrlsData) {
-      for (const entry of signedUrlsData) {
-        if (entry.path && entry.signedUrl) {
-          signedUrlMap[entry.path] = entry.signedUrl;
-        }
-      }
-    }
-  }
+  const signedUrlMap = await createSignedWardrobeUrlMap(supabase, user.id, [
+    ...discoveryItems,
+    ...recentItems,
+  ]);
 
   return (
     <DashboardView
+      userId={user.id}
       firstName={firstName}
       dateKey={dateKey}
       items={items}

@@ -6,18 +6,18 @@ import {
   hydrateOutfitsWithItems,
   isMissingOutfitsSchemaError,
 } from '@/lib/outfits/outfits-utils';
-import { createClient } from '@/lib/supabase/server';
+import { getAuthenticatedUser, getServerClient } from '@/lib/supabase/server';
 import type { OutfitRecord, WardrobeItem } from '@/types/clothing';
 
 export const dynamic = 'force-dynamic';
 
 export default async function OutfitsPage() {
-  const supabase = await createClient();
+  const supabase = await getServerClient();
 
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await getAuthenticatedUser();
 
   if (authError || !user) {
     redirect('/login');
@@ -94,10 +94,19 @@ export default async function OutfitsPage() {
   const rawOutfitItems = schemaMissing ? [] : (outfitItemsResult.data ?? []);
 
   const outfits = hydrateOutfitsWithItems(rawOutfits, rawOutfitItems, wardrobeItems);
-  const signedUrlMap = await createSignedWardrobeUrlMap(supabase, wardrobeItems);
+  const referencedItemIds = new Set(rawOutfitItems.map((entry) => entry.item_id));
+  const referencedWardrobeItems = wardrobeItems.filter((item) =>
+    referencedItemIds.has(item.id)
+  );
+  const signedUrlMap = await createSignedWardrobeUrlMap(
+    supabase,
+    user.id,
+    referencedWardrobeItems
+  );
 
   return (
     <OutfitsGallery
+      userId={user.id}
       initialOutfits={outfits}
       signedUrlMap={signedUrlMap}
       outfitsSchemaReady={!schemaMissing}

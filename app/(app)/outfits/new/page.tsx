@@ -4,18 +4,18 @@ import {
   createSignedWardrobeUrlMap,
   isMissingOutfitsSchemaError,
 } from '@/lib/outfits/outfits-utils';
-import { createClient } from '@/lib/supabase/server';
+import { getAuthenticatedUser, getServerClient } from '@/lib/supabase/server';
 import type { WardrobeItem } from '@/types/clothing';
 
 export const dynamic = 'force-dynamic';
 
 export default async function NewOutfitPage() {
-  const supabase = await createClient();
+  const supabase = await getServerClient();
 
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await getAuthenticatedUser();
 
   if (authError || !user) {
     redirect('/login');
@@ -42,11 +42,12 @@ export default async function NewOutfitPage() {
   }
 
   const wardrobeItems = (wardrobeResult.data ?? []) as WardrobeItem[];
-  const signedUrlMap = await createSignedWardrobeUrlMap(supabase, wardrobeItems);
+  const signedUrlMap = await createSignedWardrobeUrlMap(supabase, user.id, wardrobeItems);
   const schemaMissing = isMissingOutfitsSchemaError(schemaProbe.error);
 
   return (
     <OutfitBuilder
+      userId={user.id}
       mode="create"
       wardrobeItems={wardrobeItems}
       signedUrlMap={signedUrlMap}

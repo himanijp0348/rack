@@ -28,7 +28,9 @@ interface OutfitPreviewProps {
   emptyTitle?: string;
   emptySubtitle?: string;
   compactEmpty?: boolean;
+  eagerImages?: boolean;
   onImageRatioMeasured?: (itemId: string, aspectRatio: number) => void;
+  onImageError?: (storagePath: string, failedUrl: string) => void;
   interactive?: boolean;
   selectedItemId?: string | null;
   metricsLookup?: PreviewMetricsLookup;
@@ -268,7 +270,9 @@ export function OutfitPreview({
   emptyTitle = 'No garments yet',
   emptySubtitle = 'Pieces in this outfit were removed from your wardrobe.',
   compactEmpty = false,
+  eagerImages = true,
   onImageRatioMeasured,
+  onImageError,
   interactive = false,
   selectedItemId = null,
   metricsLookup,
@@ -731,6 +735,8 @@ export function OutfitPreview({
                     src={imageUrl}
                     alt={itemName}
                     draggable={false}
+                    decoding="async"
+                    loading={eagerImages || interactive ? undefined : 'lazy'}
                     onLoad={(event) => {
                       if (!onImageRatioMeasured) return;
                       const img = event.currentTarget;
@@ -739,6 +745,9 @@ export function OutfitPreview({
                       }
                     }}
                     onError={() => {
+                      if (imagePath) {
+                        onImageError?.(imagePath, imageUrl);
+                      }
                       setFailedUrls((prev) =>
                         prev[imageUrl] ? prev : { ...prev, [imageUrl]: true }
                       );
