@@ -166,7 +166,7 @@ Rack uses Supabase authentication and Row Level Security to protect user-owned d
 ## ✿ Live Demo
 
 <p align="center">
-  <a href="https://rack-self.vercel.app">
+  <a href="https://wearrack.vercel.app">
     <b>✧ Visit Rack — rack-self.vercel.app ✧</b>
   </a>
   <br/><br/>
