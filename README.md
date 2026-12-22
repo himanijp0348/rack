@@ -12,7 +12,7 @@
   <br/>
   Organise your closet, rediscover your clothes, and make getting dressed a little more delightful.
   <br/><br/>
-  <a href="https://rack-self.vercel.app">✧ Explore Rack Live ✧</a>
+  <a href="https://wearrack.vercel.app">✧ Explore Rack Live ✧</a>
 </p>
 
 ---
