@@ -1,12 +1,6 @@
-import { Newsreader } from 'next/font/google';
 import Link from 'next/link';
 import { HeroSequence } from '@/components/hero/hero-sequence';
-
-const editorialSerif = Newsreader({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  display: 'swap',
-});
+import { editorialSerif } from './landing-shared';
 
 export function LandingHero() {
   return (

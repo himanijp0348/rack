@@ -1,12 +1,22 @@
-import { Newsreader } from 'next/font/google';
+import localFont from 'next/font/local';
 
 export { Reveal } from './reveal';
 
-export const editorialSerif = Newsreader({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  style: ['normal', 'italic'],
+export const editorialSerif = localFont({
+  src: [
+    {
+      path: '../../app/fonts/newsreader-latin-normal.woff2',
+      weight: '400 500',
+      style: 'normal',
+    },
+    {
+      path: '../../app/fonts/newsreader-latin-italic.woff2',
+      weight: '400 500',
+      style: 'italic',
+    },
+  ],
   display: 'swap',
+  fallback: ['Georgia', 'serif'],
 });
 
 export const LANDING_CONTAINER =
