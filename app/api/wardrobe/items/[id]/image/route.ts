@@ -1,6 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isSafeUserStoragePath } from '@/lib/supabase/storage-path';
 
 export async function PATCH(
   request: Request,
@@ -45,7 +46,7 @@ export async function PATCH(
         ? String((body as { newStoragePath?: unknown }).newStoragePath ?? '').trim()
         : '';
 
-    if (!newStoragePath || !newStoragePath.startsWith(`${user.id}/`)) {
+    if (!isSafeUserStoragePath(newStoragePath, user.id)) {
       return NextResponse.json(
         { success: false, error: 'Invalid or unauthorized storage path.' },
         { status: 403 }
@@ -106,7 +107,7 @@ export async function PATCH(
 
     // 3. Safely clean up old image only if not referenced by any other wardrobe item
     let cleanupWarning: string | undefined;
-    if (oldImageUrl && oldImageUrl.startsWith(`${user.id}/`)) {
+    if (oldImageUrl && isSafeUserStoragePath(oldImageUrl, user.id)) {
       const { count, error: refError } = await supabase
         .from('wardrobe_items')
         .select('id', { count: 'exact', head: true })

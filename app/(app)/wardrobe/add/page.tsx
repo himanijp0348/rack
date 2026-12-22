@@ -67,10 +67,10 @@ async function runWithTimeout<T>(
 
 function toFriendlyErrorMessage(err: unknown, httpStatus?: number): string {
   if (httpStatus === 503) {
-    return 'Gemini AI is temporarily unavailable due to high demand. Your photo is preserved—please try again in a moment.';
+    return 'Item analysis is temporarily unavailable due to high demand. Your photo is preserved—please try again in a moment.';
   }
   if (httpStatus === 429) {
-    return 'Gemini AI is receiving too many requests right now. Your photo is preserved—please wait a moment and try again.';
+    return 'Too many analysis requests right now. Your photo is preserved—please wait a moment and try again.';
   }
   if (httpStatus === 504) {
     return 'Clothing analysis took too long to respond. Your photo is preserved—please try again.';
@@ -91,7 +91,7 @@ function toFriendlyErrorMessage(err: unknown, httpStatus?: number): string {
     lower.includes('high demand') ||
     lower.includes('overloaded')
   ) {
-    return 'Gemini AI is temporarily unavailable due to high demand. Your photo is preserved—please try again in a moment.';
+    return 'Item analysis is temporarily unavailable due to high demand. Your photo is preserved—please try again in a moment.';
   }
 
   // Never surface raw JSON blobs from upstream APIs in the UI
@@ -120,7 +120,6 @@ export default function AddWardrobeItemPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [uploadResult, setUploadResult] = useState<UploadedImageInfo | null>(null);
   const [analysisResult, setAnalysisResult] = useState<GeminiClothingAnalysis | null>(null);
-  const [modelUsed, setModelUsed] = useState<string | null>(null);
   const [savedItemId, setSavedItemId] = useState<string | null>(null);
 
   const inFlightRef = useRef(false);
@@ -200,7 +199,7 @@ export default function AddWardrobeItemPage() {
         );
 
         if (storageError || !storageData) {
-          throw new Error(`Storage Upload Error: ${storageError?.message || 'Upload failed.'}`);
+          throw new Error(`Image upload failed: ${storageError?.message || 'Please try again.'}`);
         }
 
         const { data: publicUrlData } = supabase.storage
@@ -261,7 +260,6 @@ export default function AddWardrobeItemPage() {
         let analyzeJson: {
           success?: boolean;
           error?: string;
-          modelUsed?: string;
           data?: GeminiClothingAnalysis;
         } | null = null;
 
@@ -270,7 +268,6 @@ export default function AddWardrobeItemPage() {
             analyzeJson = JSON.parse(analyzeBodyText) as {
               success?: boolean;
               error?: string;
-              modelUsed?: string;
               data?: GeminiClothingAnalysis;
             };
           } catch {
@@ -280,14 +277,13 @@ export default function AddWardrobeItemPage() {
 
         if (!analyzeResponse.ok || !analyzeJson?.success || !analyzeJson.data) {
           const fallbackMessage =
-            analyzeJson?.error || 'Gemini image analysis failed. Please try again.';
+            analyzeJson?.error || 'Unable to analyze this image right now. Please try again.';
           throw new Error(toFriendlyErrorMessage(new Error(fallbackMessage), analyzeResponse.status));
         }
 
         currentAnalysis = analyzeJson.data;
         if (isMountedRef.current) {
           setAnalysisResult(currentAnalysis);
-          setModelUsed(analyzeJson.modelUsed ?? null);
         }
       }
 
@@ -387,6 +383,15 @@ export default function AddWardrobeItemPage() {
     }
   };
 
+  const cleanupUncommittedUpload = (upload: UploadedImageInfo | null) => {
+    if (!upload || savedItemIdRef.current === upload.itemId) return;
+    const supabase = createClient();
+    void supabase.storage
+      .from('wardrobe-images')
+      .remove([upload.path])
+      .catch(() => undefined);
+  };
+
   const handleImageSelect = (file: File | null, isNewSourceFile = true) => {
     if (inFlightRef.current) return;
     setSelectedFile(file);
@@ -395,9 +400,9 @@ export default function AddWardrobeItemPage() {
 
     // Only reset uploaded/analyzed cache when the chosen image file changes
     if (isNewSourceFile || !file) {
+      cleanupUncommittedUpload(uploadResult);
       setUploadResult(null);
       setAnalysisResult(null);
-      setModelUsed(null);
       setSavedItemId(null);
       savedItemIdRef.current = null;
     }
@@ -406,12 +411,12 @@ export default function AddWardrobeItemPage() {
   const handleReset = () => {
     if (inFlightRef.current) return;
     cancelRequestedRef.current = false;
+    cleanupUncommittedUpload(uploadResult);
     setSelectedFile(null);
     setStatus('idle');
     setErrorMessage(null);
     setUploadResult(null);
     setAnalysisResult(null);
-    setModelUsed(null);
     setSavedItemId(null);
     savedItemIdRef.current = null;
   };
@@ -459,7 +464,7 @@ export default function AddWardrobeItemPage() {
           Add Clothing Item
         </h1>
         <p className="text-sm text-rack-muted">
-          Select a photo of your clothing item to upload and automatically analyze it with Gemini AI.
+          Upload a photo of your clothing item to save it and automatically detect its details.
         </p>
       </div>
 
@@ -489,32 +494,25 @@ export default function AddWardrobeItemPage() {
         </div>
       )}
 
-      {/* ── Gemini Analysis Result View ────────────────────────── */}
+      {/* ── Analysis Result View ───────────────────────────────── */}
       {status === 'complete' && analysisResult ? (
         <div className="space-y-6">
-          {/* Storage Upload & Save Confirmation */}
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 flex items-center justify-between text-xs text-emerald-800">
+          {/* Save Confirmation */}
+          <div className="flex items-center rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs text-emerald-800">
             <div className="flex items-center gap-2">
               <svg className="h-4 w-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
               </svg>
-              <span>
-                Saved to your wardrobe &amp; analyzed with {modelUsed ?? 'Gemini AI'}
-              </span>
+              <span>Saved to your wardrobe</span>
             </div>
-            {uploadResult && (
-              <span className="font-mono text-[11px] bg-white/80 px-2 py-0.5 rounded border border-emerald-200 text-emerald-900 truncate max-w-[200px]">
-                {uploadResult.path}
-              </span>
-            )}
           </div>
 
-          {/* AI Analysis Card */}
+          {/* Item Details Card */}
           <div className="rounded-xl border border-rack-border bg-rack-surface p-6 space-y-5 shadow-xs">
             <div className="flex items-center justify-between border-b border-rack-border/60 pb-3">
               <div>
                 <span className="text-[10px] font-semibold uppercase tracking-widest text-rack-accent">
-                  Gemini Vision Analysis
+                  Item Details
                 </span>
                 <h2 className="text-lg font-semibold text-rack-text">
                   {analysisResult.item_name}
@@ -656,11 +654,6 @@ export default function AddWardrobeItemPage() {
           </div>
         </div>
       )}
-
-      {/* Step Indicator Note */}
-      <div className="rounded-lg border border-rack-border/60 bg-rack-surface/60 p-4 text-xs text-rack-muted">
-        <span className="font-semibold text-rack-text">Live Gemini Integration:</span> Uploading sends your photo to Supabase Storage, and Gemini AI automatically detects item name, category, color, pattern, and style tags.
-      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { ApiError, GoogleGenAI } from '@google/genai';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isSafeUserStoragePath } from '@/lib/supabase/storage-path';
 import {
   CATEGORIES,
   PRIMARY_COLORS,
@@ -297,9 +298,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // 3. Security Verification: ensure storagePath belongs to the authenticated user
-    const pathParts = storagePath.split('/');
-    if (pathParts.length < 2 || pathParts[0] !== user.id) {
+    // 3. Security Verification: ensure storagePath belongs strictly to the authenticated user
+    if (!isSafeUserStoragePath(storagePath, user.id)) {
       return finalize(
         {
           success: false,

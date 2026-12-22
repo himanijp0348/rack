@@ -894,11 +894,17 @@ export function WardrobeCatalog({
         }
 
         // 2. Atomically swap DB image reference and clean up old unreferenced image server-side
-        const response = await fetch(`/api/wardrobe/items/${encodeURIComponent(item.id)}/image`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ newStoragePath }),
-        });
+        let response: Response;
+        try {
+          response = await fetch(`/api/wardrobe/items/${encodeURIComponent(item.id)}/image`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ newStoragePath }),
+          });
+        } catch (fetchErr) {
+          await supabase.storage.from('wardrobe-images').remove([newStoragePath]).catch(() => undefined);
+          throw fetchErr;
+        }
 
         const payload = (await response.json().catch(() => null)) as {
           success?: boolean;
@@ -910,6 +916,7 @@ export function WardrobeCatalog({
         } | null;
 
         if (!response.ok || !payload?.success || !payload.image_url) {
+          await supabase.storage.from('wardrobe-images').remove([newStoragePath]).catch(() => undefined);
           return {
             ok: false,
             error: payload?.error || 'Could not update clothing image in wardrobe.',

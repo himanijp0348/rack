@@ -1,6 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isSafeUserStoragePath } from '@/lib/supabase/storage-path';
 import {
   CATEGORIES,
   PRIMARY_COLORS,
@@ -77,7 +78,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!storagePath.startsWith(`${user.id}/`)) {
+    if (!isSafeUserStoragePath(storagePath, user.id)) {
       return finalize(
         { success: false, error: 'Access denied: Storage path does not belong to your account.' },
         403,

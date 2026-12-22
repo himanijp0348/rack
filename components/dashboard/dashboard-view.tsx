@@ -275,15 +275,7 @@ export function DashboardView({
                   return (
                     <div key={cat.key} className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span
-                          className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium"
-                          style={{
-                            backgroundColor: cat.badgeBg,
-                            color: cat.badgeText,
-                          }}
-                        >
-                          {cat.label}
-                        </span>
+                        <span className="font-medium text-rack-text">{cat.label}</span>
                         <span className="tabular-nums text-rack-muted">{cat.count}</span>
                       </div>
                       <div className="h-2 w-full overflow-hidden rounded-full bg-rack-bg">

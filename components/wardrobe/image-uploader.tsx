@@ -124,7 +124,7 @@ export default function ImageUploader({
         setBgStatus('error');
         setActiveVariant('original');
         setBgError(
-          'Background removal could not be completed in your browser. You can retry or continue with your original photo.'
+          'Background removal could not be completed. You can retry or continue with your original photo.'
         );
         onImageSelect?.(sourceFile, false);
       } finally {
@@ -302,17 +302,12 @@ export default function ImageUploader({
 
       {/* Automatically Remove Background Toggle */}
       <div className="flex items-center justify-between rounded-lg border border-rack-border/80 bg-rack-bg/70 px-3.5 py-2.5">
-        <div className="pr-3">
-          <label
-            htmlFor="auto-remove-bg-toggle"
-            className="block cursor-pointer text-xs font-medium text-rack-text"
-          >
-            Automatically remove background
-          </label>
-          <p className="text-[11px] text-rack-muted">
-            Runs locally in your browser to create a clean transparent cutout.
-          </p>
-        </div>
+        <label
+          htmlFor="auto-remove-bg-toggle"
+          className="cursor-pointer pr-3 text-xs font-medium text-rack-text"
+        >
+          Automatically remove background
+        </label>
 
         <button
           id="auto-remove-bg-toggle"

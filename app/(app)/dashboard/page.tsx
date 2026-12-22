@@ -2,10 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { DashboardView } from '@/components/dashboard/dashboard-view';
-import {
-  extractFirstName,
-  selectDiscoveryItems,
-} from '@/components/dashboard/dashboard-utils';
+import { extractFirstName, selectDiscoveryItems } from '@/components/dashboard/dashboard-utils';
 import type { WardrobeItem } from '@/types/clothing';
 
 export const dynamic = 'force-dynamic';
@@ -55,10 +52,10 @@ export default async function DashboardPage() {
   const items = allItems.filter((item) => !item.is_archived);
   const dateKey = new Date().toISOString().slice(0, 10);
 
-  // Request signed URLs only for unique paths displayed in Discovery and Recently Added
   const recentItems = items.slice(0, 5);
   const recentIds = new Set(recentItems.map((item) => item.id));
   const discoveryItems = selectDiscoveryItems(items, recentIds, dateKey, 4);
+
   const imagePaths = Array.from(
     new Set([...discoveryItems, ...recentItems].map((item) => item.image_url).filter(Boolean))
   );

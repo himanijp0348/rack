@@ -1,0 +1,7 @@
+/* Scoped optical proportion refinement matching Rack's Instrument Serif editorial headings */
+.profile-serif-display {
+  display: inline-block;
+  max-width: 95%;
+  transform: scale(1.05, 0.96);
+  transform-origin: left center;
+}

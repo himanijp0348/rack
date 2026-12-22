@@ -1,6 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isSafeUserStoragePath } from '@/lib/supabase/storage-path';
 
 export async function DELETE(
   _request: Request,
@@ -71,7 +72,7 @@ export async function DELETE(
     const storagePath =
       typeof existingItem.image_url === 'string' ? existingItem.image_url.trim() : '';
 
-    if (storagePath && storagePath.startsWith(`${user.id}/`)) {
+    if (storagePath && isSafeUserStoragePath(storagePath, user.id)) {
       const { error: storageError } = await supabase.storage
         .from('wardrobe-images')
         .remove([storagePath]);

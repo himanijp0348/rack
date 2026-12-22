@@ -54,3 +54,42 @@ export interface CollectionItem {
   item_id: string;
   added_at: string;
 }
+
+export type OutfitSortOption = 'newest' | 'oldest' | 'alpha-asc' | 'alpha-desc';
+
+export interface OutfitRecord {
+  id: string;
+  user_id: string;
+  name: string;
+  occasion: string | null;
+  style_tags: string[];
+  is_favorite: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GarmentTransform {
+  item_id: string;
+  position_x: number;
+  position_y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  layer_order: number;
+}
+
+export interface OutfitItemRecord extends GarmentTransform {
+  id: string;
+  outfit_id: string;
+  created_at: string;
+}
+
+export interface OutfitCompositionItem extends GarmentTransform {
+  id?: string;
+  outfit_id?: string;
+  item: WardrobeItem | null;
+}
+
+export interface OutfitWithItems extends OutfitRecord {
+  items: OutfitCompositionItem[];
+}
